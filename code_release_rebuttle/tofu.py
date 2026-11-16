@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The Knowledge Lens on TOFU (Section 4.7, Appendix "Generalization of the
-Knowledge Lens", and the TOFU part of Appendix "Unlearned Models: Training and
+"""The Knowledge Lens on TOFU (Section 4.7, Appendix "Knowledge Lens on TOFU", and the TOFU part of Appendix "Unlearned Models: Training and
 Selection").
 
 TOFU (Maini et al., 2024) asks about 200 fictitious authors. Every question has

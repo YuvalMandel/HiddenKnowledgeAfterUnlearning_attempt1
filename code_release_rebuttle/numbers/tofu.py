@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Every TOFU number of the paper: Section 4.7, Appendix "Generalization of the
-Knowledge Lens" (TOFU-Robust, Table tab:tofu-methods, the GradDiff-T6 results,
+"""Every TOFU number of the paper: Section 4.7, Appendix "Knowledge Lens on TOFU" (TOFU-Robust, Table tab:tofu-methods, the GradDiff-T6 results,
 Figure fig:graddiff-tofu) and Table tab:tofu-checkpoints.
 
 Each forget10 question gives five (correct, distractor) pairs. Per pair and
