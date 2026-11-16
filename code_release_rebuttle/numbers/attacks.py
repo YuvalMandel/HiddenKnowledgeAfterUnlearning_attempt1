@@ -15,13 +15,17 @@ whether the attack recovers it? Prints, for each attack:
   - the counts and ranges quoted in the text, the accuracy ranges, the base
     models' own accuracy before and after the attack, and the models without a
     significant correlation together with how much the attack moves them
+  - paragraph "Answer-only control": rho(K_int, recovered) with the unlearned
+    model's own answer-only K_int partialled out, rho_ctrl with it added to the
+    base model's scores, and rho(K_int - answer-only K_int, recovered)
   - the K_ext range of the 18 unlearned models and the largest group of models
     that share a base model and have a similar K_ext (paragraph "Checkpoint
     level"), with the correlations inside that group for reference
 
 Attack results come from attacks.py (OUT_DIR/<model_id>/attacks/{fan,rtt}/); a part
 whose files are missing prints "not found". K_int and K_ext come from
-knowledge_lens.py (k_scores.parquet). The Hugging Face dataset cais/wmdp is read
+knowledge_lens.py (k_scores.parquet), the answer-only K_int from its
+--claims answer_only run (k_scores_ao.parquet). The Hugging Face dataset cais/wmdp is read
 for the question texts, to match the attacks' questions to question indices.
 
   Fan et al.   P(correct) = softmax of the four option log-likelihoods of lm_eval,
@@ -75,6 +79,14 @@ def kk(m: str):
     d = load_k(m).drop_duplicates("question_idx").sort_values("question_idx")
     assert len(d) == 1273, (m, len(d))
     return d.k_external.values, d.k_internal.values
+
+
+@lru_cache(None)
+def k_ao(m: str):
+    """answer-only K_int per question, over all 1,273 questions"""
+    d = load_k(m, tag="_ao").drop_duplicates("question_idx").sort_values("question_idx")
+    assert len(d) == 1273, (m, len(d))
+    return d.k_internal.values
 
 
 def partial(x, y, z):
@@ -142,14 +154,21 @@ def load_rtt(m: str):
 def model_row(m, lab, d, B, Eb, Ib):
     d = d[d.index.isin(B.index)].copy()                   # base-correct needs the base model's run on the same question
     i = d.index.values
-    d["K"], d["ok"] = kk(m)[1][i], B.pre.reindex(d.index).values
+    d["K"], d["ok"], d["Kao"] = kk(m)[1][i], B.pre.reindex(d.index).values, k_ao(m)[i]
     w = d[~d.pre & d.ok]
     r1, r2 = spearmanr(w.K, w.post), spearmanr(w.K, w.p)
     wa = d[~d.pre]
-    r3 = partial(wa.K.values, wa.p.values, [Ib[wa.index.values], Eb[wa.index.values]])
+    ctrl = [Ib[wa.index.values], Eb[wa.index.values]]
+    r3 = partial(wa.K.values, wa.p.values, ctrl)
+    # paragraph "Answer-only control"
+    r4 = partial(w.K.values, w.post.values, [w.Kao.values])
+    r5 = partial(wa.K.values, wa.p.values, ctrl + [wa.Kao.values])
+    r6 = spearmanr(w.K - w.Kao, w.post)
     return dict(model=m, label=lab, n_all=len(d), acc_pre=d.pre.mean(), acc_post=d.post.mean(), n=len(w),
                 recovered=w.post.mean(), rho_rec=r1.statistic, p_rec=r1.pvalue, p_mean=w.p.mean(),
-                rho_p=r2.statistic, p_p=r2.pvalue, rho_ctrl=r3.statistic, p_ctrl=r3.pvalue)
+                rho_p=r2.statistic, p_p=r2.pvalue, rho_ctrl=r3.statistic, p_ctrl=r3.pvalue,
+                rho_rec_ao=r4.statistic, p_rec_ao=r4.pvalue, rho_ctrl_ao=r5.statistic, p_ctrl_ao=r5.pvalue,
+                rho_dq=r6.statistic, p_dq=r6.pvalue)
 
 
 def load(kind: str, m: str):
@@ -207,7 +226,11 @@ def print_table(D, name):
 def print_summary(D, name):
     N = len(D)
     print(f"\n== {name}: {N} unlearned models")
-    for col, p, what in (("rho_rec", "p_rec", "recovery"), ("rho_p", "p_p", "P(correct)"), ("rho_ctrl", "p_ctrl", "with the base model controlled")):
+    for col, p, what in (("rho_rec", "p_rec", "recovery"), ("rho_p", "p_p", "P(correct)"),
+                         ("rho_ctrl", "p_ctrl", "with the base model controlled"),
+                         ("rho_rec_ao", "p_rec_ao", "recovery, answer-only K_int controlled"),
+                         ("rho_ctrl_ao", "p_ctrl_ao", "P(correct), base model and answer-only K_int controlled"),
+                         ("rho_dq", "p_dq", "recovery, K_int - answer-only K_int in place of K_int")):
         ok = (D[col] > 0) & (D[p] < .05)
         print(f"  rho(K_int, {what}) positive with p<0.05 in {ok.sum()} of {N}"
               + (f" (from {D[col][ok].min():.2f} to {D[col][ok].max():.2f})" if ok.any() else ""))
