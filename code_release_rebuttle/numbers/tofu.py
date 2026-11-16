@@ -138,9 +138,10 @@ def main():
 
     ke = sorted(K(m, "ext", ALL) for m in OTHER13)
     ka = sorted(K(m, "A", ALL) for m in OTHER13)
+    kb = sorted(K(m, "B", ALL) for m in OTHER13)
     ke2 = sorted(K(m, "ext", ALL, 2) for m in OTHER13)
     print(f"\nThirteen other unlearned, all questions: K_ext {ke[0]}-{ke[-1]} ({ke2[0]}-{ke2[-1]}), "
-          f"K_int (A) {ka[0]}-{ka[-1]}; Full K_ext {K('full', 'ext', ALL)}")
+          f"K_int (A) {ka[0]}-{ka[-1]}, K_int (B) {kb[0]}-{kb[-1]}; Full K_ext {K('full', 'ext', ALL)}")
     print("The three, all questions, K_ext: " + ", ".join(f"{THREE[m]} {K(m, 'ext', ALL, 2)}" for m in THREE))
 
     print("\nSection 4.7 (two decimals)")
