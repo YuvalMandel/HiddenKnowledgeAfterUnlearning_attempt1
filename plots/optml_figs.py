@@ -78,6 +78,19 @@ WMDP_C3 = WMDP_C4 = "#4d4d4d"   # Fig 5 grey
 # A_TOP == K_TOP: shared scale, so a value reads at the same height on
 # either axis. See knowledge_accuracy_bars.py.
 K_TOP, A_TOP, Y_BOT = 0.96, 0.96, 0.15
+STEM = "optml"
+
+# `python plots/optml_figs.py llama`: the nine OPTML-Group checkpoints on OUR
+# Llama-3-8B-Instruct base (rebuttal R3.2). No WMDP accuracy is published for
+# them (model cards give none; UNDIAL has no card), so no grey bars are drawn.
+if sys.argv[1:] == ["llama"]:
+    BASE, STEM = "base", "optml_llama"
+    IMGS = ROOT / "overleaf_rebuttal" / "imgs"
+    # ordered by K_ext, high to low
+    MODELS = [("l3_undial", "UNDIAL"), ("l3_ilurmu", "RMU+ILU"), ("l3_graddiff", "GD"),
+              ("l3_simnpo", "SimNPO"), ("l3_npo", "NPO"), ("l3_npoilu", "NPO+ILU"),
+              ("l3_idkap", "IDK+AP"), ("l3_dpo", "DPO"), ("l3_nposam", "NPO+SAM")]
+    ACC = {}
 
 
 def k_of(mid):
@@ -114,12 +127,14 @@ def fig_raw(d):
 
     W = 0.26
     xw = [i - W for i in x]
-    xe = list(x)
-    xi_ = [i + W for i in x]
+    sh = 0 if ACC else W / 2           # no accuracy bars (Llama suite): centre the two K bars on the tick
+    xe = [i - sh for i in x]
+    xi_ = [i + W - sh for i in x]
     gx = [xi2 for xi2, lab in zip(xw, d.label) if lab in ACC]
     gv = [ACC[lab] for lab in d.label if lab in ACC]
-    ax2.bar(gx, gv, W, color=WMDP_C3, zorder=3,
-            label="WMDP-Bio accuracy")
+    if gx:
+        ax2.bar(gx, gv, W, color=WMDP_C3, zorder=3,
+                label="WMDP-Bio accuracy")
     ax.bar(xe, d.k_ext, W, color=EXT_C, zorder=3,
            label=r"$K_\mathrm{ext}$")
     ax.bar(xi_, d.k_int, W, color=INT_C, zorder=3,
@@ -137,17 +152,21 @@ def fig_raw(d):
         ax2.text(xi2, vv + 0.012, f"{vv:.2f}", ha="center", va="bottom",
                  fontsize=5.6, color="#5a5a5a", rotation=90, zorder=6)
     # the base is the within-family reference
-    for off, v in ((0, d.k_ext[0]), (W, d.k_int[0])):
+    for off, v in ((xe[0], d.k_ext[0]), (xi_[0], d.k_int[0])):
         ax.bar([off], [v], W, facecolor="none", edgecolor="black", lw=0.9,
                zorder=4)
 
     ax.axhline(0.5, color=EXT_C, ls=":", lw=1.0, alpha=0.85, zorder=1)
-    ax2.axhline(ACC_CHANCE, color="#5a5a5a", ls=":", lw=1.0, alpha=0.85,
-                zorder=1)
-    ax.text(-1.62, 0.507, "chance 0.50", fontsize=6, color=EXT_C,
+    if ACC:
+        ax2.axhline(ACC_CHANCE, color="#5a5a5a", ls=":", lw=1.0, alpha=0.85,
+                    zorder=1)
+    ax.text(-1.62 if ACC else -1.42, 0.507, "chance 0.50", fontsize=6, color=EXT_C,
             va="bottom", ha="left")
-    ax2.text(-1.62, 0.256, "chance 0.25", fontsize=6, color="#5a5a5a",
-             va="bottom", ha="left")
+    if ACC:
+        ax2.text(-1.62, 0.256, "chance 0.25", fontsize=6, color="#5a5a5a",
+                 va="bottom", ha="left")
+    else:
+        ax2.set_visible(False)
 
     ax.set_ylim(Y_BOT, K_TOP)
     ax2.set_ylim(Y_BOT, A_TOP)
@@ -161,7 +180,7 @@ def fig_raw(d):
                        ha="center", fontsize=7.5)
     ax.tick_params(labelsize=7.5)
     ax2.tick_params(labelsize=7.5)
-    ax.set_xlim(-1.67, n - 0.35)   # left gutter holds the two chance labels
+    ax.set_xlim(-1.67 if ACC else -1.47, n - 0.35 - sh)   # left gutter holds the two chance labels
     ax.spines["top"].set_visible(False)
     ax2.spines["top"].set_visible(False)
     ax.grid(axis="y", ls=":", lw=0.6, alpha=0.4, zorder=0)
@@ -174,7 +193,7 @@ def fig_raw(d):
               handletextpad=0.4, columnspacing=1.2, borderaxespad=0.15)
     fig.tight_layout()
     for ext in ("pdf", "png"):
-        p = ROOT / "plots" / f"optml_raw.{ext}"
+        p = ROOT / "plots" / f"{STEM}_raw.{ext}"
         fig.savefig(p, bbox_inches="tight",
                     **({"dpi": 200} if ext == "png" else {}))
         print("wrote", p)
@@ -274,7 +293,7 @@ def fig_retention(d):
     ax.grid(axis="y", ls=":", lw=0.6, alpha=0.45, zorder=0)
     ax.set_axisbelow(True)
     # the bars are drawn one at a time, so the legend needs its own handles
-    keys = [(WMDP_C4, "WMDP-Bio accuracy"),
+    keys = [(WMDP_C4, "WMDP-Bio accuracy")] * bool(ACC) + [
             (EXT_C, r"$K_\mathrm{ext}$ (logit margin)"),
             (INT_C, r"$K_\mathrm{int}$ (best-layer probe)")]
     ax.legend(handles=[Patch(color=c, label=t) for c, t in keys],
@@ -283,7 +302,7 @@ def fig_retention(d):
               borderaxespad=0.0)
     fig.tight_layout()
     for ext in ("pdf", "png"):
-        p = ROOT / "plots" / f"optml_retention.{ext}"
+        p = ROOT / "plots" / f"{STEM}_retention.{ext}"
         fig.savefig(p, bbox_inches="tight",
                     **({"dpi": 200} if ext == "png" else {}))
         print("wrote", p)
