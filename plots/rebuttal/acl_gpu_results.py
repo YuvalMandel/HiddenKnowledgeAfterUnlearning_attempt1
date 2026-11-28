@@ -54,11 +54,11 @@ def share_ci(mi, mo, bi, bo, n=2000, seed=0):
 def row(D, B, mask, **kw):
     qi, qo = (D["I"] - D["Iao"])[mask], (D["E"] - D["Eao"])[mask]
     bqi, bqo = (B["I"] - B["Iao"])[mask].mean(), (B["E"] - B["Eao"])[mask].mean()
-    (sl, sh), (pl, ph) = ci(qi), ci(qi - qo)
+    (sl, sh), (pl, ph), (ol, oh) = ci(qi), ci(qi - qo), ci(qo)
     dl, dh = share_ci(qi, qo, (B["I"] - B["Iao"])[mask], (B["E"] - B["Eao"])[mask])
     return dict(**kw, n=int(mask.sum()), K_int=D["I"][mask].mean(), K_ao=D["Iao"][mask].mean(), qdep_in=qi.mean(),
                 surplus_lo=sl, surplus_hi=sh, pct_base_in=100 * qi.mean() / bqi,
-                K_ext=D["E"][mask].mean(), K_ext_ao=D["Eao"][mask].mean(), qdep_out=qo.mean(),
+                K_ext=D["E"][mask].mean(), K_ext_ao=D["Eao"][mask].mean(), qdep_out=qo.mean(), out_lo=ol, out_hi=oh,
                 pct_base_out=100 * qo.mean() / bqo, probe_minus_output=(qi - qo).mean(), pmo_lo=pl, pmo_hi=ph,
                 share_diff=100 * (qi.mean() / bqi - qo.mean() / bqo), sd_lo=dl, sd_hi=dh)
 
