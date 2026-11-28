@@ -6,7 +6,7 @@ acl_model() {
                zephyr_graddiff zephyr_graddiff_sam zephyr_npo zephyr_npo_cr zephyr_npo_gp zephyr_npo_rs
                zephyr_npo_sam zephyr_npo_wa zephyr_simnpo)
   case $1 in
-    ck)    echo "${METHODS[$(($2 / 7))]}_ck$(($2 % 7 + 1))" ;;
+    ck|ckmcq) echo "${METHODS[$(($2 / 7))]}_ck$(($2 % 7 + 1))" ;;
     fam)   echo "${FAM[$2]}" ;;
     optml) echo "${OPTML[$2]}" ;;
   esac

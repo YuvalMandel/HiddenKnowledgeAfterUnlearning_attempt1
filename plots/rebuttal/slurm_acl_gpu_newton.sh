@@ -30,8 +30,9 @@ mkdir -p "$T" results/native_mcq_full
 trap 'rm -rf "$T"' EXIT
 echo "=== $SET $M on $(hostname) at $(date); /tmp free: $(df -h /tmp | tail -1 | awk '{print $4}')"
 
-if [ "$SET" = ck ]; then
-  DOM=bio; NEED_AO=1; NEED_MCQ=0
+if [ "$SET" = ck ] || [ "$SET" = ckmcq ]; then
+  # ckmcq (mock-review step E): native WMDP-Bio MCQ only, for the 56 checkpoints t=1..7 (same index order as ck)
+  DOM=bio; NEED_AO=$([ "$SET" = ck ] && echo 1 || echo 0); NEED_MCQ=$([ "$SET" = ckmcq ] && echo 1 || echo 0)
   declare -A SLUG=([GradDiff]=graddiff [RMU]=rmu [RMU-LAT]=rmu-lat [RepNoise]=repnoise [ELM]=elm [RR]=rr [TAR]=tar [PB_J]=pbj)
   REPO=LLM-GAT/llama-3-8b-instruct-${SLUG[${M%_ck*}]}-checkpoint-${M##*_ck}; TOKREPO=$REPO
 else
