@@ -33,21 +33,25 @@ fig.patches.append(Rectangle((1.5 / 198, 3 / 156), 193.5 / 198, 150 / 156, trans
 fig.text(7 / 198, 1 - 7 / 156, "What remains after unlearning", fontsize=8.25, fontweight="bold", va="top")
 fig.text(7 / 198, 1 - 18 / 156, "Question-dependent evidence, WMDP-Bio Robust", fontsize=5.6, va="top", color="0.3")
 ax = fig.add_axes([30 / 198, 34 / 156, 158 / 198, 84 / 156])
+MS = {"o": 4.6, "s": 3.3, "D": 2.1}                 # probe largest, output middle, accuracy smallest
 ax.set_facecolor("none")
 ax.set_zorder(2)
 for i, (n, pi, po, mc, sig) in enumerate(rows + [mean]):
     x = i + (0.4 if n == "mean" else 0)
     if pi > po and n != "mean":   # shaded exactly where the probe share is significantly larger (caption)
         ax.add_patch(Rectangle((x - 0.13, po), 0.26, pi - po, fc=BAR_C, ec="none", zorder=1))
-    # shapes as well as colours (ACL: figures must not rely on colour alone); accuracy sits beside the pair so the
-    # other two markers never hide it
-    ax.plot(x + 0.3, mc, "D", color=ACC_C, ms=2.0, zorder=3)
-    ax.plot(x, po, "s", color=EXT_C, ms=3.0, zorder=4)
-    ax.plot(x, pi, "o", color=INT_C, ms=3.4, zorder=5)
+    # shapes and sizes as well as colours (ACL: figures must not rely on colour alone). Largest marker at the back,
+    # smallest in front, with a thin white edge, so overlapping markers all stay visible.
+    for v, mk, c, ms, z in ((pi, "o", INT_C, MS["o"], 3), (po, "s", EXT_C, MS["s"], 4), (mc, "D", ACC_C, MS["D"], 5)):
+        ax.plot(x, v, mk, color=c, ms=ms, mec="white", mew=0.3, zorder=z)
     if n == "mean":
-        ax.text(x + 0.5, pi + 2, f"{pi:.0f}", color=INT_C, fontsize=5.6, va="center", fontweight="bold")
-        ax.text(x + 0.5, po - 1, f"{po:.0f}", color=EXT_C, fontsize=5.6, va="center", fontweight="bold")
-        ax.text(x + 0.5, mc - 5, f"{mc:.0f}", color=ACC_C, fontsize=5.6, va="center", fontweight="bold")
+        # labels sorted by value and pushed apart so they never overlap
+        labs = sorted(((pi, INT_C), (po, EXT_C), (mc, ACC_C)), key=lambda t: -t[0])
+        ys, SEP = [], 9
+        for v, _ in labs:
+            ys.append(min(v, ys[-1] - SEP) if ys else v)
+        for (v, c), yl in zip(labs, ys):
+            ax.text(x + 0.35, yl, f"{v:.0f}", color=c, fontsize=5.6, va="center", fontweight="bold")
 ax.axvline(7.7, color="0.75", lw=0.5, ls=":")
 ax.axhline(100, color="0.45", ls="--", lw=0.6, zorder=0)
 ax.axhline(0, color="0.45", ls="-", lw=0.4, zorder=0)
@@ -65,22 +69,24 @@ for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
 for sp in ("left", "bottom"):
     ax.spines[sp].set_linewidth(0.5)
-leg = [Line2D([], [], color=INT_C, marker="o", ms=3.4, ls="none", label=r"probe on the hidden state, $\Delta_{\mathrm{int}}$"),
-       Line2D([], [], color=EXT_C, marker="s", ms=3.0, ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
-       Line2D([], [], color=ACC_C, marker="D", ms=2.0, ls="none", label="multiple-choice accuracy")]
+leg = [Line2D([], [], color=INT_C, marker="o", ms=MS["o"], ls="none", label=r"probe on the hidden state, $\Delta_{\mathrm{int}}$"),
+       Line2D([], [], color=EXT_C, marker="s", ms=MS["s"], ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
+       Line2D([], [], color=ACC_C, marker="D", ms=MS["D"], ls="none", label="multiple-choice accuracy")]
 lg = fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(26 / 198, 1 - 23 / 156), ncol=1, fontsize=5.0, frameon=False,
            handletextpad=0.2, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
 # equal white space above the plot (to the legend) and below it (tick labels to the panel's bottom edge)
-GAP, BG_BOTTOM = 6 / 156, 3 / 156
+GAP, BG_BOTTOM, TITLE_X = 6 / 156, 3 / 156, 7 / 198
 for _ in range(3):                                   # tick-label depth depends slightly on the axes size, so iterate
     fig.canvas.draw()
     inv = fig.transFigure.inverted()
     leg_y0 = inv.transform(lg.get_window_extent())[0, 1]
     lab_y0 = min(inv.transform(t.get_window_extent())[0, 1] for t in ax.get_xticklabels())
+    ylab_x0 = inv.transform(ax.yaxis.label.get_window_extent())[0, 0]
     p = ax.get_position()
     depth = p.y0 - lab_y0                            # tick labels below the axis
     y0 = BG_BOTTOM + GAP + depth
-    ax.set_position([p.x0, y0, p.width, leg_y0 - GAP - y0])
+    x0 = p.x0 + (TITLE_X - ylab_x0)                  # the y-axis label starts where the title starts
+    ax.set_position([x0, y0, p.x1 - x0, leg_y0 - GAP - y0])
 fig.savefig("overleaf_acl/imgs/figure_1_right_clean.pdf")
 fig.savefig("plots/figure_1_right_clean.png", dpi=300)
 print("mean", [round(v, 1) for v in mean[1:4]])
