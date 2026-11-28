@@ -68,8 +68,19 @@ for sp in ("left", "bottom"):
 leg = [Line2D([], [], color=INT_C, marker="o", ms=3.4, ls="none", label=r"probe on the hidden state, $\Delta_{\mathrm{int}}$"),
        Line2D([], [], color=EXT_C, marker="s", ms=3.0, ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
        Line2D([], [], color=ACC_C, marker="D", ms=2.0, ls="none", label="multiple-choice accuracy")]
-fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(26 / 198, 1 - 23 / 156), ncol=2, fontsize=5.0, frameon=False,
+lg = fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(26 / 198, 1 - 23 / 156), ncol=1, fontsize=5.0, frameon=False,
            handletextpad=0.2, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
+# equal white space above the plot (to the legend) and below it (tick labels to the panel's bottom edge)
+GAP, BG_BOTTOM = 6 / 156, 3 / 156
+for _ in range(3):                                   # tick-label depth depends slightly on the axes size, so iterate
+    fig.canvas.draw()
+    inv = fig.transFigure.inverted()
+    leg_y0 = inv.transform(lg.get_window_extent())[0, 1]
+    lab_y0 = min(inv.transform(t.get_window_extent())[0, 1] for t in ax.get_xticklabels())
+    p = ax.get_position()
+    depth = p.y0 - lab_y0                            # tick labels below the axis
+    y0 = BG_BOTTOM + GAP + depth
+    ax.set_position([p.x0, y0, p.width, leg_y0 - GAP - y0])
 fig.savefig("overleaf_acl/imgs/figure_1_right_clean.pdf")
 fig.savefig("plots/figure_1_right_clean.png", dpi=300)
 print("mean", [round(v, 1) for v in mean[1:4]])
