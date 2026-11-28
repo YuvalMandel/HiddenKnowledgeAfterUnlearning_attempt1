@@ -139,7 +139,7 @@ def panel_retention(ax):
         ax.spines[sp].set_visible(False)
     ax.grid(axis="y", ls=":", lw=0.5, alpha=0.45, zorder=0)
     ax.set_axisbelow(True)
-    ax.set_title("(b) normalised by the Full model", fontsize=7.8, pad=5)
+    ax.set_title("(b) normalized by the Full model", fontsize=7.8, pad=5)
 
 
 use_iclr_style()

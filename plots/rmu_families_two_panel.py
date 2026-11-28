@@ -199,7 +199,7 @@ def panel_retention(ax, d):
         ax.spines[sp].set_visible(False)
     ax.grid(axis="y", ls=":", lw=0.5, alpha=0.45, zorder=0)
     ax.set_axisbelow(True)
-    ax.set_title("(b) normalised by each base's own range",
+    ax.set_title("(b) normalized by each base's own range",
                  fontsize=7.8, pad=5)
 
 
