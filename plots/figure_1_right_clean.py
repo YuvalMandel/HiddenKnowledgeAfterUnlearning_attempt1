@@ -31,9 +31,9 @@ fig = plt.figure(figsize=(W, H))
 fig.patches.append(Rectangle((1.5 / 198, 3 / 156), 193.5 / 198, 150 / 156, transform=fig.transFigure,
                              fc=(0.9529, 0.9569, 0.9647), ec="none", zorder=-5))
 fig.text(7 / 198, 1 - 7 / 156, "What remains after unlearning", fontsize=8.25, fontweight="bold", va="top")
-fig.text(7 / 198, 1 - 18 / 156, "Question-dependent evidence, WMDP-Bio Robust", fontsize=5.6, va="top", color="0.3")
+st = fig.text(7 / 198, 1 - 18 / 156, "Question-dependent evidence, WMDP-Bio Robust", fontsize=5.6, va="top", color="0.3")
 ax = fig.add_axes([30 / 198, 34 / 156, 158 / 198, 84 / 156])
-MS = {"o": 4.6, "s": 3.3, "D": 2.1}                 # probe largest, output middle, accuracy smallest
+MS = {"o": 4.0, "s": 3.5, "D": 3.4}                 # near-equal sizes, stacked back to front
 ax.set_facecolor("none")
 ax.set_zorder(2)
 for i, (n, pi, po, mc, sig) in enumerate(rows + [mean]):
@@ -42,8 +42,9 @@ for i, (n, pi, po, mc, sig) in enumerate(rows + [mean]):
         ax.add_patch(Rectangle((x - 0.13, po), 0.26, pi - po, fc=BAR_C, ec="none", zorder=1))
     # shapes and sizes as well as colours (ACL: figures must not rely on colour alone). Largest marker at the back,
     # smallest in front, with a thin white edge, so overlapping markers all stay visible.
-    for v, mk, c, ms, z in ((pi, "o", INT_C, MS["o"], 3), (po, "s", EXT_C, MS["s"], 4), (mc, "D", ACC_C, MS["D"], 5)):
+    for v, mk, c, ms, z in ((pi, "o", INT_C, MS["o"], 3), (po, "s", EXT_C, MS["s"], 4)):
         ax.plot(x, v, mk, color=c, ms=ms, mec="white", mew=0.3, zorder=z)
+    ax.plot(x, mc, "D", mfc="none", mec=ACC_C, ms=MS["D"], mew=0.8, zorder=5)   # hollow, so markers behind it show
     if n == "mean":
         # labels sorted by value and pushed apart so they never overlap
         labs = sorted(((pi, INT_C), (po, EXT_C), (mc, ACC_C)), key=lambda t: -t[0])
@@ -69,17 +70,18 @@ for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
 for sp in ("left", "bottom"):
     ax.spines[sp].set_linewidth(0.5)
-leg = [Line2D([], [], color=INT_C, marker="o", ms=MS["o"], ls="none", label=r"probe on the hidden state, $\Delta_{\mathrm{int}}$"),
-       Line2D([], [], color=EXT_C, marker="s", ms=MS["s"], ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
-       Line2D([], [], color=ACC_C, marker="D", ms=MS["D"], ls="none", label="multiple-choice accuracy")]
-lg = fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(7 / 198, 1 - 26 / 156), ncol=2, borderpad=0, handlelength=1.0, fontsize=5.0, frameon=False,
-           handletextpad=0.2, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
-# equal white space above the plot (to the legend) and below it (tick labels to the panel's bottom edge)
+leg = [Line2D([], [], color=INT_C, marker="o", ms=MS["o"] * 1.2, ls="none", label=r"probe, $\Delta_{\mathrm{int}}$"),
+       Line2D([], [], color=EXT_C, marker="s", ms=MS["s"] * 1.2, ls="none", label=r"output, $\Delta_{\mathrm{ext}}$"),
+       Line2D([], [], color=ACC_C, marker="D", mfc="none", mew=0.8, ms=MS["D"] * 1.2, ls="none", label="MCQ accuracy")]
+# legend in the empty top-right corner, beside the title, so the plot can start right under the subtitle
+lg = fig.legend(handles=leg, loc="upper right", bbox_to_anchor=(1 - 6 / 198, 1 - 6 / 156), ncol=1, borderpad=0,
+                handlelength=1.0, fontsize=6.4, frameon=False, handletextpad=0.3, labelspacing=0.2, borderaxespad=0)
+# equal white space above the plot (to the subtitle or legend) and below it (tick labels to the panel's bottom edge)
 GAP, BG_BOTTOM, TITLE_X = 6 / 156, 3 / 156, 7 / 198
 for _ in range(3):                                   # tick-label depth depends slightly on the axes size, so iterate
     fig.canvas.draw()
     inv = fig.transFigure.inverted()
-    leg_y0 = inv.transform(lg.get_window_extent())[0, 1]
+    leg_y0 = min(inv.transform(lg.get_window_extent())[0, 1], inv.transform(st.get_window_extent())[0, 1])
     lab_y0 = min(inv.transform(t.get_window_extent())[0, 1] for t in ax.get_xticklabels())
     ylab_x0 = inv.transform(ax.yaxis.label.get_window_extent())[0, 0]
     p = ax.get_position()
