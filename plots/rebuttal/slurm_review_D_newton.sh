@@ -27,5 +27,5 @@ for i in 1 2 3; do
   echo "download retry $i"; sleep 60
 done
 export TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1
-$PY -W ignore plots/rebuttal/di_extract.py "$N" ${PILOT:+pilot} || { echo "=== $N FAILED"; exit 1; }
+PROMPT=$PROMPT $PY -W ignore plots/rebuttal/di_extract.py "$N" ${PILOT:+pilot} || { echo "=== $N FAILED"; exit 1; }
 echo "=== $N exit 0 at $(date)"

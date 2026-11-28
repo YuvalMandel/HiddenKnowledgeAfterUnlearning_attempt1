@@ -38,9 +38,17 @@ n, A = len(ds), np.array([ex["answer"] for ex in ds])
 print(f"{REPO}: True={TID} False={FID}, {NL} states x {D}, {n} questions", flush=True)
 
 
+# PROMPT=fewshot prepends four solved non-biology claims (2 True, 2 False) in the same format, because the pilot showed
+# the zero-shot base model puts only 0.14 of its probability on True/False and answers True to every claim.
+SHOTS = [("What is the capital of France?", "Paris", "True"), ("What is the chemical symbol for gold?", "Ag", "False"),
+         ("How many legs does a spider have?", "Eight", "True"), ("Which planet is closest to the Sun?", "Mars", "False")]
+FEWSHOT = os.environ.get("PROMPT") == "fewshot"
+
+
 def render(q, c):
     m = iok.make_verify_prompt(q, c)
-    return m[0]["content"] + "\n\n" + m[1]["content"]
+    pre = "".join(iok.make_verify_prompt(sq, sc)[1]["content"] + " " + sl + "\n\n" for sq, sc, sl in SHOTS) if FEWSHOT else ""
+    return m[0]["content"] + "\n\n" + pre + m[1]["content"]
 
 
 def run(prompts, keep_hs):
