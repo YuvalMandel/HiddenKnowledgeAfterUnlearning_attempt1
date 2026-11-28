@@ -42,6 +42,11 @@ elif HS_FILE == f"{DOMAIN}_hs.npy":
     TAG = f"{DOMAIN}_leace_length_probe"
 else:
     TAG = HS_FILE.replace(".npy", "") + "_probe"
+# Mock-review step C: FOLD_SEED=<s> reshuffles the question folds (and seeds the LR) and writes <TAG>_fs<s>.npz,
+# so the published seed-42 files are never overwritten. FOLD_SEED=42 must reproduce them.
+if __import__("os").environ.get("FOLD_SEED") is not None:
+    SEED = int(__import__("os").environ["FOLD_SEED"])
+    TAG += f"_fs{SEED}"
 
 hs = np.load(f"inside_out_out/{MID}/{HS_FILE}", mmap_mode="r")    # (n, 4, L, d) fp16
 lf = np.load(f"inside_out_out/length_feats_{DOMAIN}.npz")
