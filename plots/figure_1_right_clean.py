@@ -39,17 +39,17 @@ for i, (n, pi, po, mc, sig) in enumerate(rows + [mean]):
     x = i + (0.4 if n == "mean" else 0)
     if pi > po:
         ax.add_patch(Rectangle((x - 0.13, po), 0.26, pi - po, fc=BAR_C, ec="none", zorder=1))
-    ax.plot(x, mc, "o", color=ACC_C, ms=2.2, zorder=3)
-    ax.plot(x, po, "o", color=EXT_C, ms=3.4, zorder=4)
+    # shapes as well as colours (ACL: figures must not rely on colour alone); accuracy sits beside the pair so the
+    # other two markers never hide it
+    ax.plot(x + 0.3, mc, "D", color=ACC_C, ms=2.0, zorder=3)
+    ax.plot(x, po, "s", color=EXT_C, ms=3.0, zorder=4)
     ax.plot(x, pi, "o", color=INT_C, ms=3.4, zorder=5)
     if sig:
         ax.text(x, max(pi, po) + 6, "*", ha="center", va="bottom", fontsize=8, color=INT_C, zorder=6)
     if n == "mean":
-        for v, c in ((pi, INT_C), (po, EXT_C), (mc, ACC_C)):
-            pass
-        ax.text(x + 0.35, pi + 2, f"{pi:.0f}", color=INT_C, fontsize=5.6, va="center", fontweight="bold")
-        ax.text(x + 0.35, po - 1, f"{po:.0f}", color=EXT_C, fontsize=5.6, va="center", fontweight="bold")
-        ax.text(x + 0.35, mc - 5, f"{mc:.0f}", color=ACC_C, fontsize=5.6, va="center", fontweight="bold")
+        ax.text(x + 0.5, pi + 2, f"{pi:.0f}", color=INT_C, fontsize=5.6, va="center", fontweight="bold")
+        ax.text(x + 0.5, po - 1, f"{po:.0f}", color=EXT_C, fontsize=5.6, va="center", fontweight="bold")
+        ax.text(x + 0.5, mc - 5, f"{mc:.0f}", color=ACC_C, fontsize=5.6, va="center", fontweight="bold")
 ax.axvline(7.7, color="0.75", lw=0.5, ls=":")
 ax.axhline(100, color="0.45", ls="--", lw=0.6, zorder=0)
 ax.axhline(0, color="0.45", ls="-", lw=0.4, zorder=0)
@@ -68,9 +68,8 @@ for sp in ("top", "right"):
 for sp in ("left", "bottom"):
     ax.spines[sp].set_linewidth(0.5)
 leg = [Line2D([], [], color=INT_C, marker="o", ms=3.4, ls="none", label=r"probe on the hidden state, $\Delta_{\mathrm{int}}$"),
-       Line2D([], [], color=EXT_C, marker="o", ms=3.4, ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
-       Line2D([], [], color=ACC_C, marker="o", ms=2.2, ls="none", label="multiple-choice accuracy"),
-       Line2D([], [], color=INT_C, marker=r"$\ast$", ms=4.5, ls="none", label="probe keeps significantly more")]
+       Line2D([], [], color=EXT_C, marker="s", ms=3.0, ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
+       Line2D([], [], color=ACC_C, marker="D", ms=2.0, ls="none", label="multiple-choice accuracy")]
 fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(26 / 198, 1 - 23 / 156), ncol=2, fontsize=5.0, frameon=False,
            handletextpad=0.2, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
 fig.savefig("overleaf_acl/imgs/figure_1_right_clean.pdf")
