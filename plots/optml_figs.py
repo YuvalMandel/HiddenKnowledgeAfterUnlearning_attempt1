@@ -56,8 +56,7 @@ OUT_DIR = ROOT / "inside_out_out"
 IMGS = ROOT / "overleaf_claims" / "imgs"
 BASE = "zephyr_base"
 
-# reading order: SimNPO, NPO, the NPO ablation, then GradDiff -- the two with no
-# published accuracy end up together at the right.
+# reading order: SimNPO, NPO, the NPO ablation, then GradDiff.
 MODELS = [
     ("zephyr_simnpo",       "SimNPO"),
     ("zephyr_npo",          "NPO"),
@@ -66,11 +65,13 @@ MODELS = [
     ("zephyr_npo_cr",       "NPO+CR"),
     ("zephyr_npo_rs",       "NPO+RS"),
     ("zephyr_npo_wa",       "NPO+WA"),
-    ("zephyr_graddiff",     "GD"),
-    ("zephyr_graddiff_sam", "GD+SAM"),
+    ("zephyr_graddiff",     "GradDiff"),
+    ("zephyr_graddiff_sam", "GradDiff+SAM"),
 ]
+# GradDiff and GradDiff+SAM: 1 - UE without attack, Table A1 of Fan et al. (arXiv:2502.05374), Zephyr-7B-beta
 ACC = {"Base": 0.648, "SimNPO": 0.416, "NPO": 0.26, "NPO+SAM": 0.26,
-       "NPO+GP": 0.27, "NPO+CR": 0.25, "NPO+RS": 0.26, "NPO+WA": 0.26}
+       "NPO+GP": 0.27, "NPO+CR": 0.25, "NPO+RS": 0.26, "NPO+WA": 0.26,
+       "GradDiff": 0.27, "GradDiff+SAM": 0.28}
 ACC_CHANCE, ACC_BASE = 0.25, 0.648
 
 INT_C, EXT_C = "#2166ac", "#d6604d"
@@ -87,7 +88,7 @@ if sys.argv[1:] == ["llama"]:
     BASE, STEM = "base", "optml_llama"
     IMGS = ROOT / "overleaf_rebuttal" / "imgs"
     # ordered by K_ext, high to low
-    MODELS = [("l3_undial", "UNDIAL"), ("l3_ilurmu", "RMU+ILU"), ("l3_graddiff", "GD"),
+    MODELS = [("l3_undial", "UNDIAL"), ("l3_ilurmu", "RMU+ILU"), ("l3_graddiff", "GradDiff"),
               ("l3_simnpo", "SimNPO"), ("l3_npo", "NPO"), ("l3_npoilu", "NPO+ILU"),
               ("l3_idkap", "IDK+AP"), ("l3_dpo", "DPO"), ("l3_nposam", "NPO+SAM")]
     ACC = {}
@@ -177,8 +178,8 @@ def fig_raw(d):
     ax.set_xticks(x)
     # ten columns at Fig 2's width: "NPO+SAM" etc. only fit on two lines
     ax.set_xticklabels([l.replace("+", "\n+") for l in d.label], rotation=0,
-                       ha="center", fontsize=7.5)
-    ax.tick_params(labelsize=7.5)
+                       ha="center", fontsize=7.0)   # 7.0: the two "GradDiff" labels touch at 7.5
+    ax.tick_params(axis="y", labelsize=7.5)
     ax2.tick_params(labelsize=7.5)
     ax.set_xlim(-1.67 if ACC else -1.47, n - 0.35 - sh)   # left gutter holds the two chance labels
     ax.spines["top"].set_visible(False)
@@ -281,10 +282,11 @@ def fig_retention(d):
     # headroom above 100 holds the legend, as in Fig 3
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_ylabel("% of base model's above-chance\nsignal retained",
+    ax.set_ylabel("% of base model's\nabove-chance\nsignal retained",   # 3 lines: the two-line x labels shorten the axes
                   fontsize=7.5)
     ax.set_xticks(x)
-    ax.set_xticklabels(cols, rotation=0, ha="center", fontsize=7.5)
+    # "GradDiff+SAM" on one line overlaps its neighbour
+    ax.set_xticklabels([c.replace("GradDiff+", "GradDiff\n+") for c in cols], rotation=0, ha="center", fontsize=7.5)
     ax.tick_params(axis="x", pad=9)   # room for the orange 0s under the axis
     ax.tick_params(labelsize=7.5)
     ax.set_xlim(-1.0, x[-1] + 0.75)
