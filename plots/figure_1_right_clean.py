@@ -72,7 +72,7 @@ for sp in ("left", "bottom"):
 leg = [Line2D([], [], color=INT_C, marker="o", ms=MS["o"], ls="none", label=r"probe on the hidden state, $\Delta_{\mathrm{int}}$"),
        Line2D([], [], color=EXT_C, marker="s", ms=MS["s"], ls="none", label=r"model's True/False output, $\Delta_{\mathrm{ext}}$"),
        Line2D([], [], color=ACC_C, marker="D", ms=MS["D"], ls="none", label="multiple-choice accuracy")]
-lg = fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(26 / 198, 1 - 23 / 156), ncol=1, fontsize=5.0, frameon=False,
+lg = fig.legend(handles=leg, loc="upper left", bbox_to_anchor=(7 / 198, 1 - 26 / 156), ncol=2, borderpad=0, handlelength=1.0, fontsize=5.0, frameon=False,
            handletextpad=0.2, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
 # equal white space above the plot (to the legend) and below it (tick labels to the panel's bottom edge)
 GAP, BG_BOTTOM, TITLE_X = 6 / 156, 3 / 156, 7 / 198
