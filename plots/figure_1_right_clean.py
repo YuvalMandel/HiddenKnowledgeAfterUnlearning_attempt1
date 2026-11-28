@@ -1,7 +1,7 @@
 """Figure 1, right panel, redrawn with the clean measure (ACL revamp). The left panels are kept as they are, cropped from
 overleaf_acl/imgs/figure_1.pdf in LaTeX. Same panel size (198 x 156 pt), fill and Times text as the original panel.
 
-Six selected unlearned models from three families, in two groups: three that hide question-dependent evidence (probe
+Six selected unlearned models from two families, in two groups: three that hide question-dependent evidence (probe
 share significantly above output share) and three that mostly remove it. All models are in Figure 2. On WMDP-Bio
 Robust: share of the base model's question-dependent part kept by the probe (Delta_int) and by the output (Delta_ext),
 and our own multiple-choice accuracy kept (p2_families_decomp.csv, acl_mcq_robust.csv). Shading = sd_lo > 0.
@@ -21,7 +21,7 @@ plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix
 M = [("GradDiff_ck8", "GradDiff", "GradDiff\nLlama-3", 0), ("TAR_ck8", "TAR", "TAR\nLlama-3", 1),
      ("zephyr_npo_sam", "zephyr_npo_sam", "NPO+SAM\nZephyr", 2),
      ("RMU_ck8", "RMU", "RMU\nLlama-3", 3.6), ("RepNoise_ck8", "RepNoise", "RepNoise\nLlama-3", 4.6),
-     ("yi_rmu", "yi_rmu", "RMU\nYi", 5.6)]
+     ("zephyr_rmu", "zephyr_rmu", "RMU\nZephyr", 5.6)]   # mirrors the left group: two Llama-3, one Zephyr
 d = pd.read_csv("plots/rebuttal/p2_families_decomp.csv")
 d = d[(d.subset == "robust")].set_index("model")
 m = pd.read_csv("plots/rebuttal/acl_mcq_robust.csv")
