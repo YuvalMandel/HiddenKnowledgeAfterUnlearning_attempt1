@@ -25,6 +25,10 @@ case $SET in
   c2)    $PY -W ignore plots/rebuttal/review_compute_C2.py "${BOTH[$i]}" || exit 1 ;;
   repro) F=$([ $i = 0 ] && echo bio_hs.npy || echo bio_ao_hs.npy)
          FOLD_SEED=42 $PY -W ignore plots/rebuttal/leace_length_probe.py base $F orig || exit 1 ;;
+  di)    # step D probes: sbatch --export=ALL,SET=di --array=0-7 ... (4 Deep Ignorance models x full / answer-only)
+         DI=(di_unfiltered di_e2e-strong-filter di_unfiltered-cb di_unfiltered-cb-lat)
+         F=$([ $((i % 2)) = 0 ] && echo bio_hs.npy || echo bio_ao_hs.npy)
+         $PY -W ignore plots/rebuttal/leace_length_probe.py "${DI[$((i / 2))]}" $F orig || exit 1 ;;
   seeds) M=${LLAMA[$((i / 8))]}; S=$(( (i % 8) / 2 + 1 )); F=$([ $((i % 2)) = 0 ] && echo bio_hs.npy || echo bio_ao_hs.npy)
          echo "--- $M seed $S $F"
          FOLD_SEED=$S $PY -W ignore plots/rebuttal/leace_length_probe.py "$M" $F orig || exit 1 ;;
