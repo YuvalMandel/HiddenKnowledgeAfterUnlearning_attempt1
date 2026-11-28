@@ -33,7 +33,7 @@ W, H = 198 / 72, 156 / 72
 fig = plt.figure(figsize=(W, H))
 fig.patches.append(Rectangle((1.5 / 198, 3 / 156), 193.5 / 198, 150 / 156, transform=fig.transFigure,
                              fc=(0.9529, 0.9569, 0.9647), ec="none", zorder=-5))
-fig.text(7 / 198, 1 - 7 / 156, "What remains after unlearning", fontsize=8.25, fontweight="bold", va="top")
+tt = fig.text(7 / 198, 1 - 7 / 156, "What remains after unlearning", fontsize=8.25, fontweight="bold", va="top")
 st = fig.text(7 / 198, 1 - 18 / 156, "Question-dependent evidence, WMDP-Bio Robust", fontsize=5.6, va="top", color="0.3")
 ax = fig.add_axes([30 / 198, 34 / 156, 158 / 198, 84 / 156])
 MS = {"o": 4.0, "s": 3.5, "D": 3.4}                 # near-equal sizes, stacked back to front
@@ -69,8 +69,14 @@ leg = [Line2D([], [], color=INT_C, marker="o", ms=MS["o"] * 1.2, ls="none", labe
        Line2D([], [], color=EXT_C, marker="s", ms=MS["s"] * 1.2, ls="none", label=r"output, $\Delta_{\mathrm{ext}}$"),
        Line2D([], [], color=ACC_C, marker="D", mfc="none", mew=0.8, ms=MS["D"] * 1.2, ls="none", label="MCQ accuracy")]
 # legend in the empty top-right corner, beside the title, so the plot can start right under the subtitle
-lg = fig.legend(handles=leg, loc="upper right", bbox_to_anchor=(1 - 6 / 198, 1 - 6 / 156), ncol=1, borderpad=0,
+lg = fig.legend(handles=leg, loc="upper center", bbox_to_anchor=(0.8, 1 - 6 / 156), ncol=1, borderpad=0,
                 handlelength=1.0, fontsize=6.4, frameon=False, handletextpad=0.3, labelspacing=0.2, borderaxespad=0)
+# centre the legend in the free space between the title (or subtitle) and the panel's right edge
+fig.canvas.draw()
+inv = fig.transFigure.inverted()
+text_x1 = max(inv.transform(t.get_window_extent())[1, 0] for t in (tt, st))
+BG_RIGHT = (1.5 + 193.5) / 198
+lg.set_bbox_to_anchor(((text_x1 + BG_RIGHT) / 2, 1 - 6 / 156), transform=fig.transFigure)
 # equal white space above the plot (to the subtitle or legend) and below it (tick labels to the panel's bottom edge)
 GAP, BG_BOTTOM, TITLE_X = 6 / 156, 3 / 156, 7 / 198
 for _ in range(3):                                   # tick-label depth depends slightly on the axes size, so iterate
