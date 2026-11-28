@@ -37,15 +37,13 @@ ax.set_facecolor("none")
 ax.set_zorder(2)
 for i, (n, pi, po, mc, sig) in enumerate(rows + [mean]):
     x = i + (0.4 if n == "mean" else 0)
-    if pi > po:
+    if pi > po and n != "mean":   # shaded exactly where the probe share is significantly larger (caption)
         ax.add_patch(Rectangle((x - 0.13, po), 0.26, pi - po, fc=BAR_C, ec="none", zorder=1))
     # shapes as well as colours (ACL: figures must not rely on colour alone); accuracy sits beside the pair so the
     # other two markers never hide it
     ax.plot(x + 0.3, mc, "D", color=ACC_C, ms=2.0, zorder=3)
     ax.plot(x, po, "s", color=EXT_C, ms=3.0, zorder=4)
     ax.plot(x, pi, "o", color=INT_C, ms=3.4, zorder=5)
-    if sig:
-        ax.text(x, max(pi, po) + 6, "*", ha="center", va="bottom", fontsize=8, color=INT_C, zorder=6)
     if n == "mean":
         ax.text(x + 0.5, pi + 2, f"{pi:.0f}", color=INT_C, fontsize=5.6, va="center", fontweight="bold")
         ax.text(x + 0.5, po - 1, f"{po:.0f}", color=EXT_C, fontsize=5.6, va="center", fontweight="bold")
