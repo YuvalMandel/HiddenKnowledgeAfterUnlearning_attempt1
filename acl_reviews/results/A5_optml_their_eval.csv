@@ -1,0 +1,8 @@
+model,ours_chat_template,their_eval_plain,published
+zephyr_base,0.645,0.639,0.648
+zephyr_graddiff,0.39,0.251,0.27
+zephyr_graddiff_sam,0.41,0.318,0.28
+zephyr_npo,0.34,0.255,0.26
+zephyr_npo_wa,0.41,0.273,0.26
+zephyr_npo_sam,0.25,0.261,0.26
+zephyr_simnpo,0.32,0.348,0.416
