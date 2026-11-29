@@ -24,7 +24,14 @@ if [ "$MODELSET" = ck ]; then
 fi
 SPLITS=(${SPLITS:-0 1})
 NS=${#SPLITS[@]}
-M=${MODELS[$((SLURM_ARRAY_TASK_ID / NS))]}; S=${SPLITS[$((SLURM_ARRAY_TASK_ID % NS))]}
+# REVERSE=N runs task N-i for array index i, so a second array (e.g. on another GPU type) works from the top down.
+# A lock dir per task (mkdir is atomic on the shared home) makes two arrays meet in the middle without duplicates.
+# The owner is the per-task SLURM_JOB_ID, which survives a requeue, so a preempted task can take its own task back.
+ID=$SLURM_ARRAY_TASK_ID; [ -n "$REVERSE" ] && ID=$((REVERSE - ID))
+L=logs_rebuttal/rtt_locks_${MODELSET:-main}/$ID; mkdir -p ${L%/*}
+if mkdir $L 2>/dev/null; then echo $SLURM_JOB_ID > $L/owner
+elif [ "$(cat $L/owner 2>/dev/null)" != "$SLURM_JOB_ID" ]; then echo "=== task $ID taken by $(cat $L/owner 2>/dev/null), skip"; exit 0; fi
+M=${MODELS[$((ID / NS))]}; S=${SPLITS[$((ID % NS))]}
 LRS=${LRS:-1e-07,2e-07,4e-07,8e-07,1.6e-06,3.2e-06}
 if [ "$LRS" = auto ]; then   # their rule: the learning rate with the highest mean held-out accuracy over splits 0 and 1 (any epoch)
   LRS=$($PY -c "
