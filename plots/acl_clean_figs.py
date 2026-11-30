@@ -2,7 +2,8 @@
 
   acl_clean_endpoint.pdf    share of the base model's question-dependent part kept by the probe (Delta_int) and by the
                             output (Delta_ext), and our own MCQ accuracy retention, per unlearned model at the endpoint.
-                            * = probe share minus output share has a 95% CI above 0 (p2_families_decomp.csv, sd_lo).
+                            Lower strip: probe share minus output share with its 95% bootstrap interval
+                            (p2_families_decomp.csv share_diff, sd_lo, sd_hi). No significance marks.
   acl_clean_trajectory.pdf  Delta_int and Delta_ext with 95% CI bands over checkpoints t = 0..8, the 8 LLM-GAT methods.
 
 Usage: .venv/Scripts/python.exe plots/acl_clean_figs.py   (repo root)
@@ -12,9 +13,12 @@ import pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
+from matplotlib.colors import to_rgba
+# tint behind the hatch, mixed with white into an OPAQUE colour: an alpha face drops the hatch from the PDF
+face = lambda c, h: c if h is None else tuple(0.78 + 0.22 * v for v in to_rgba(c)[:3])
 
 INT_C, EXT_C, ACC_C = "#2166ac", "#d6604d", "#4d4d4d"          # colours of the paper's existing figures
-plt.rcParams.update({"font.family": "serif", "font.size": 7, "hatch.linewidth": 0.6, "pdf.fonttype": 42})
+plt.rcParams.update({"font.family": "serif", "font.size": 7, "hatch.linewidth": 0.9, "pdf.fonttype": 42})
 OUT = "overleaf_acl/imgs/"
 
 LLAMA = [("GradDiff_ck8", "GradDiff"), ("RMU_ck8", "RMU"), ("RMU-LAT_ck8", "RMU-LAT"), ("RepNoise_ck8", "RepNoise"),
@@ -32,36 +36,43 @@ mcq = lambda k: m[k.replace("_ck8", "")]
 
 # ---------------- endpoint
 SER = [("pct_base_in", r"Probe, $\Delta_{\mathrm{int}}$ kept", INT_C, None),
-       ("pct_base_out", r"Output, $\Delta_{\mathrm{ext}}$ kept", EXT_C, "////"),
-       ("mcq", "Multiple-choice accuracy kept", ACC_C, "...")]
-fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.6), gridspec_kw={"width_ratios": [len(LLAMA), len(OTHER)]}, sharey=True)
+       ("pct_base_out", r"Output, $\Delta_{\mathrm{ext}}$ kept", EXT_C, "//////"),
+       ("mcq", "Multiple-choice accuracy kept", ACC_C, "xxxx")]
+fig, axes = plt.subplots(2, 2, figsize=(6.3, 3.3), sharey="row", sharex="col",
+                         gridspec_kw={"width_ratios": [len(LLAMA), len(OTHER)], "height_ratios": [2.6, 1]})
 W = 0.27
-for ax, models, title in ((axes[0], LLAMA, "(a) Llama-3-8B, LLM-GAT methods"),
-                          (axes[1], OTHER, "(b) Zephyr-7B OPTML methods and the WMDP RMU models")):
+for col, (models, title) in enumerate(((LLAMA, "(a) Llama-3-8B, LLM-GAT methods"),
+                                       (OTHER, "(b) Zephyr-7B OPTML methods and the WMDP RMU models"))):
+    ax, dx = axes[0, col], axes[1, col]
     for i, (k, _) in enumerate(models):
         vals = [d.loc[k, c] if c != "mcq" else mcq(k) for c, *_ in SER]
-        for j, ((c, lab, col, h), v) in enumerate(zip(SER, vals)):
+        for j, ((c, lab, cl, h), v) in enumerate(zip(SER, vals)):
             x = i + (j - 1) * W
-            ax.bar(x, v, W, color=col if h is None else "white", edgecolor=col, hatch=h, lw=0.6, zorder=3)
+            ax.bar(x, v, W, facecolor=face(cl, h), edgecolor=cl, hatch=h, lw=0.6, zorder=3)
             ax.text(x, v + (3 if v >= 0 else -3), f"{v:.0f}", rotation=90, ha="center", va="bottom" if v >= 0 else "top",
-                    fontsize=5.2, color=col, zorder=6)
-        if d.loc[k, "sd_lo"] > 0:
-            ax.text(i, 140, "*", ha="center", va="center", fontsize=9, color=INT_C, fontweight="bold")
-    ax.axhline(0, color="0.35", lw=0.6, zorder=1)
+                    fontsize=5.2, color=cl, zorder=6)
+        # effect size: probe share minus output share, with its 95% bootstrap interval (no significance marks)
+        sd, lo, hi = d.loc[k, ["share_diff", "sd_lo", "sd_hi"]]
+        dx.errorbar(i, sd, yerr=[[sd - lo], [hi - sd]], fmt="o", ms=2.6, color="0.15", lw=0.8, capsize=1.5, zorder=3)
+        dx.text(i + 0.14, sd, f"{sd:+.0f}", fontsize=5.2, va="center", ha="left", color="0.15")
+    for a_ in (ax, dx):
+        a_.axhline(0, color="0.35", lw=0.6, zorder=1)
+        if col == 1:
+            a_.axvline(8.5, color="0.6", lw=0.6, ls=":")
     ax.axhline(100, color="0.35", ls="--", lw=0.6, zorder=1)
-    ax.set_xticks(range(len(models)))
-    ax.set_xticklabels([" ".join(n.split()) for _, n in models], fontsize=6, rotation=40, ha="right", rotation_mode="anchor")
-    ax.set_xlim(-0.6, len(models) - 0.4)
+    dx.set_xticks(range(len(models)))
+    dx.set_xticklabels([" ".join(n.split()) for _, n in models], fontsize=6, rotation=40, ha="right", rotation_mode="anchor")
+    dx.set_xlim(-0.6, len(models) - 0.4)
     ax.set_title(title, fontsize=7, loc="left")
-    if ax is axes[1]:
-        ax.axvline(8.5, color="0.6", lw=0.6, ls=":")
-axes[0].set_ylabel("% of the base model kept")
-axes[0].set_ylim(-45, 150)
-axes[0].text(-0.55, 102, "base model", fontsize=5.5, color="0.35", va="bottom")
-fig.legend(handles=[Patch(facecolor=c if h is None else "white", edgecolor=c, hatch=h, label=l) for _, l, c, h in SER]
-           + [Patch(color="none", label=r"$*$ probe keeps significantly more than the output")],
-           loc="lower center", ncol=4, fontsize=6.3, frameon=False, bbox_to_anchor=(0.5, -0.02))
-fig.tight_layout(rect=(0, 0.07, 1, 1), w_pad=0.6)
+axes[0, 0].set_ylabel("% of the base model kept")
+axes[0, 0].set_ylim(-45, 140)
+axes[1, 0].set_ylim(-70, 175)
+axes[1, 0].set_yticks([-50, 0, 50, 100, 150])
+axes[1, 0].set_ylabel("probe $-$ output\n(points)", fontsize=6.3)
+axes[0, 0].text(-0.55, 102, "base model", fontsize=5.5, color="0.35", va="bottom")
+fig.legend(handles=[Patch(facecolor=face(c, h), edgecolor=c, hatch=h, label=l) for _, l, c, h in SER],
+           loc="lower center", ncol=3, fontsize=6.3, frameon=False, bbox_to_anchor=(0.5, -0.02))
+fig.tight_layout(rect=(0, 0.05, 1, 1), w_pad=0.6, h_pad=0.3)
 fig.savefig(OUT + "acl_clean_endpoint.pdf", bbox_inches="tight")
 fig.savefig("plots/acl_clean_endpoint.png", dpi=200, bbox_inches="tight")
 
