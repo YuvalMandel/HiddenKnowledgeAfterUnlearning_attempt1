@@ -15,7 +15,7 @@ T=/tmp/$USER/optml_eval_$SLURM_JOB_ID
 export HF_HUB_CACHE=$T/hub
 mkdir -p $T; trap 'rm -rf "$T"' EXIT
 snap() { ls -d $HF_HUB_CACHE/models--${1//\//--}/snapshots/* | head -1; }
-for M in zephyr_base zephyr_graddiff zephyr_graddiff_sam zephyr_npo zephyr_npo_wa zephyr_npo_sam zephyr_simnpo; do
+for M in zephyr_base zephyr_graddiff zephyr_graddiff_sam zephyr_npo zephyr_npo_wa zephyr_npo_sam zephyr_simnpo zephyr_npo_cr zephyr_npo_gp zephyr_npo_rs; do
   [ -e results/optml_their_eval/$M.json ] && continue
   read REPO TOKREPO < <($PY -W ignore -c "import inside_out_knowledge as k; r=k.EXTRA_MODELS['$M']; print(r, k.TOKENIZER_SOURCE.get('$M', r))" 2>/dev/null | tail -1)
   echo "=== $M $REPO (tok $TOKREPO) $(date +%T)"

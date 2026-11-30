@@ -50,7 +50,15 @@ for meth in METHODS:
         for sub, dd in (("all", d), ("rob", d[rob])):
             s = stats(dd, Bf, m, "base")
             out.update({f"{k}_{sub}": s[k] for k in ("n", "recovered", "rho_rec", "p_rec", "rho_given_ext", "p_given_ext",
-                                                       "rho_ext", "p_ext")})
+                                                       "rho_ext", "p_ext", "rho_ctrl", "p_ctrl", "rho_ctrl_ext", "p_ctrl_ext")})
+            # same population as rho_rec: is the checkpoint's own K_int more than the base model's K_int?
+            w = dd[~dd.pre & Bf.pre.reindex(dd.index).values.astype(bool)]
+            i = w.index.values
+            Ib, Ik = paper("base")[1][i], paper(m)[1][i]
+            rb = spearmanr(Ib, w.rec) if len(w) > 2 else (np.nan, np.nan)
+            rg = partial(Ik, w.rec.values, [Ib]) if len(w) > 3 else (np.nan, np.nan)
+            out.update({f"rho_base_{sub}": rb[0], f"p_base_{sub}": rb[1], f"rho_given_base_{sub}": rg[0],
+                        f"p_given_base_{sub}": rg[1]})
         rows.append(out)
         print(f"{m:13s} acc {out['pre_acc_rob']:.2f}->{out['post_acc_rob']:.2f}  rec {out['recovered_rob']:.2f} (n {out['n_rob']})  "
               f"rho {out['rho_rec_rob']:+.2f} p={out['p_rec_rob']:.3f}  given ext {out['rho_given_ext_rob']:+.2f}  "
@@ -58,22 +66,28 @@ for meth in METHODS:
 D = pd.DataFrame(rows)
 D.to_csv("acl_reviews/results/E_ck_rtt.csv", index=False)
 
-print("\nper-checkpoint question-level rho on Robust (64 checkpoints):")
-for c in ("rec", "given_ext", "ext"):
+print("\nper-checkpoint question-level rho on Robust (checkpoints with a defined rho):")
+for c in ("rec", "given_ext", "ext", "base", "given_base", "ctrl", "ctrl_ext"):
     r, p = D[f"rho_{c}_rob"], D[f"p_{c}_rob"]
-    print(f"  {c:10s} positive & p<.05 in {((r > 0) & (p < .05)).sum()}/64, negative & p<.05 in {((r < 0) & (p < .05)).sum()}/64, "
-          f"median {r.median():+.2f}")
+    n = r.notna().sum()
+    print(f"  {c:10s} positive {(r > 0).sum()}/{n}, positive & p<.05 {((r > 0) & (p < .05)).sum()}, "
+          f"negative & p<.05 {((r < 0) & (p < .05)).sum()}, median {r.median():+.2f}")
 
-print("\nacross checkpoints (Robust), Spearman with recovery, raw / given pre-attack accuracy / method-demeaned:")
-dm = lambda c: D[c] - D.groupby("method")[c].transform("mean")
+# model level on t=1..7 only: at t=8 recovery is scored on 5 splits, 3 of them not used to select the learning rate
+D7 = D[D.t < 8]
+print("\nacross checkpoints t=1..7 (Robust), Spearman with recovery, raw / given pre-attack accuracy / within method "
+      "/ within method given accuracy:")
+dm = lambda c: (D7[c] - D7.groupby("method")[c].transform("mean")).values
 for y in ("recovered_rob", "post_acc_rob"):
     for x in ("probe_share", "share_diff", "output_share", "pre_acc_rob"):
-        r0 = spearmanr(D[x], D[y])
-        r1 = partial(D[x].values, D[y].values, [D.pre_acc_rob.values]) if x != "pre_acc_rob" else (np.nan, np.nan)
+        acc = x != "pre_acc_rob"
+        r0 = spearmanr(D7[x], D7[y])
+        r1 = partial(D7[x].values, D7[y].values, [D7.pre_acc_rob.values]) if acc else (np.nan, np.nan)
         r2 = spearmanr(dm(x), dm(y))
+        r3 = partial(dm(x), dm(y), [dm("pre_acc_rob")]) if acc else (np.nan, np.nan)
         print(f"  {y:13s} ~ {x:12s} raw {r0[0]:+.2f} (p={r0[1]:.3f})  given acc {r1[0]:+.2f} (p={r1[1]:.3f})  "
-              f"within method {r2[0]:+.2f} (p={r2[1]:.3f})")
-P = D[D.pre_acc_rob.between(0.25, 0.35)]
+              f"within {r2[0]:+.2f} (p={r2[1]:.3f})  within given acc {r3[0]:+.2f} (p={r3[1]:.3f})")
+P = D7[D7.pre_acc_rob.between(0.25, 0.35)]
 print(f"\nequal-accuracy pool, pre-attack Robust accuracy 0.25-0.35: {len(P)} checkpoints, "
       f"methods {P.method.value_counts().to_dict()}")
 for y in ("recovered_rob", "post_acc_rob"):
