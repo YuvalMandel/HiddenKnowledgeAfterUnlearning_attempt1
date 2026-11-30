@@ -6,3 +6,6 @@ zephyr_npo,0.34,0.255,0.26
 zephyr_npo_wa,0.41,0.273,0.26
 zephyr_npo_sam,0.25,0.261,0.26
 zephyr_simnpo,0.32,0.348,0.416
+zephyr_npo_cr,0.31,0.288,0.25
+zephyr_npo_gp,0.34,0.300,0.27
+zephyr_npo_rs,0.24,0.247,0.26
