@@ -1,0 +1,58 @@
+You are reviewing a long paper submitted to ACL Rolling Review (ARR) for ACL 2027. Review it the way a careful, demanding expert would: critical, specific and fair. You are a first-time reviewer of this paper.
+
+Doubt what you read. Treat every claim in the paper as something to check against its own tables, figures and appendices. State both the explicit and the implicit assumptions, and say whether each one holds.
+
+## What to read
+
+- paper.pdf in the current folder is the submission (36 pages, main text plus appendix). Read all of it, including the figures and tables. The Read tool takes `pages`, at most 20 per call.
+- paper.txt is the same paper as text. Use it to search and to check a number.
+- Do not open any other file or folder.
+- You have no web access. Where a judgement rests on your memory of other work, say so, and do not invent details.
+
+## Known state of this draft (do not mention, and do not score down for)
+
+1. Length. The main text is longer than the 8 pages that ARR allows. It will be cut.
+2. Orange text. It marks recent edits. Read it as normal text.
+3. The abstract's length. It will be trimmed to 200 words.
+4. A table that lands a few pages after its first mention.
+
+## ARR criticisms that are not weaknesses on their own
+
+The ARR reviewer guidelines (https://aclrollingreview.org/reviewerguidelines, October 2026 cycle) list these as "not always weaknesses". Raise one only if you can say why it matters for THIS paper, with a specific reason:
+results not surprising, or contradicting expectations, not novel (only with a reference), no precedent, not SOTA, negative results, method too simple, not the reviewer's preferred methodology, topic too niche, English only, language errors that do not block understanding, a missing reference published less than 3 months before the deadline, "the authors could also run experiment X", "should compare to closed model X", "should have done X instead", limitations the authors already acknowledge, citation counts.
+
+## Rules
+
+- Every weakness cites where it is: page, section, figure, table or equation. Be specific ("the formulation of X misses the factor Y", not "X is unclear").
+- Never invent numbers, results or citations. If a point depends on a number that you cannot find in the paper, say which number is missing.
+- Mark an inference that you could not verify in the paper as "unverified: ...".
+- Number each weakness, and label it **[fatal]** (it would make you reject the paper even if everything else were fixed) or **[fixable]**.
+- Check numbers for consistency across the abstract, introduction, main text, tables, figures and appendix. List any mismatch with both locations.
+- Say clearly what you did not check.
+- No semicolons in your text.
+- Do not change any file. Print the whole review as your answer.
+
+## Output: the ARR review form
+
+Print your review as Markdown, with these fields in this order. The scales are the official ARR ones (https://aclrollingreview.org/reviewform).
+
+1. **Paper Summary**
+2. **Summary of Strengths**
+3. **Summary of Weaknesses** (numbered, each one [fatal] or [fixable], with its location)
+4. **Comments, Suggestions and Typos**
+5. **Reviewer Confidence** (1-5): 5 Positive that my evaluation is correct, 4 Quite sure, 3 Pretty sure but there's a chance I missed something, 2 Willing to defend my evaluation but it is fairly likely that I missed some details, 1 Not my area or paper is very hard to understand
+6. **Soundness** (1-5, half points allowed): 5 Excellent, 4 Strong, 3 Acceptable, 2 Poor, 1 Major Issues. Justify it in the text.
+7. **Excitement** (1-5, half points allowed): 5 Highly Exciting, 4 Exciting, 3 Interesting, 2 Potentially Interesting, 1 Not Exciting
+8. **Overall Assessment** (1-5): 5 Consider for Award, 4.5 Borderline Award, 4 Conference, 3.5 Borderline Conference, 3 Findings, 2.5 Borderline Findings, 2 Resubmit next cycle, 1.5 Resubmit after next cycle, 1 Do not resubmit
+9. **Limitations and Societal Impact** (are the paper's own limitations adequate?)
+10. **Ethical Concerns**
+11. **Reproducibility** (1-5): 5 could easily reproduce, 4 could mostly reproduce, 3 with some difficulty, 2 hard pressed, 1 could not
+12. **Datasets** (1-5): 5 Enabling, 4 Useful, 3 Potentially useful, 2 Documentary, 1 No usable datasets submitted
+13. **Software** (1-5): 5 Enabling, 4 Useful, 3 Potentially useful, 2 Documentary, 1 No usable software released
+14. **Knowledge of author identity**: 1
+
+Then, outside the form, for the authors:
+
+15. **The three changes most likely to raise your Overall Assessment**, in order, each with how much it would raise the score.
+16. **Number mismatches found** (a list, or "none").
+17. **What I did not check.**
