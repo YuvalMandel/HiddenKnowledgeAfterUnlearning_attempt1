@@ -2,7 +2,7 @@
 overleaf_acl/imgs/figure_1.pdf in LaTeX. Same panel size (198 x 156 pt), fill and Times text as the original panel.
 
 Six selected unlearned models from two families, in two groups: three that hide question-dependent evidence (probe
-share significantly above output share) and three that mostly remove it. All models are in Figure 2. On WMDP-Bio
+share significantly above output share) and three that leave little of it. All models are in Figure 2. On WMDP-Bio
 Robust: share of the base model's question-dependent part kept by the probe (Delta_int) and by the output (Delta_ext),
 and our own multiple-choice accuracy kept (p2_families_decomp.csv, acl_mcq_robust.csv). Shading = sd_lo > 0.
 
@@ -48,7 +48,7 @@ for n, pi, po, mc, sig, x in rows:
         ax.plot(x, v, mk, color=c, ms=ms, mec="white", mew=0.3, zorder=z)
     ax.plot(x, mc, "D", mfc="none", mec=ACC_C, ms=MS["D"], mew=0.8, zorder=5)
 ax.axvline(2.8, color="0.6", lw=0.5, ls=":")
-for xc, lab in ((1, "hide evidence"), (4.6, "mostly remove it")):
+for xc, lab in ((1, "hide evidence"), (4.6, "leave little of it")):
     ax.text(xc, 88, lab, ha="center", va="center", fontsize=6.0, fontweight="bold", color="0.25")
 ax.axhline(100, color="0.45", ls="--", lw=0.6, zorder=0)
 ax.axhline(0, color="0.45", ls="-", lw=0.4, zorder=0)
