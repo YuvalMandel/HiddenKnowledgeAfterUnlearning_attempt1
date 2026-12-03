@@ -4,7 +4,7 @@ overleaf_acl/imgs/figure_1.pdf in LaTeX. Same panel size (198 x 156 pt), fill an
 Six selected unlearned models from two families, in two groups: three that hide question-dependent evidence (probe
 share significantly above output share) and three that leave little of it. All models are in Figure 2. On WMDP-Bio
 Robust: share of the base model's question-dependent part kept by the probe (Delta_int) and by the output (Delta_ext),
-and our own multiple-choice accuracy kept (p2_families_decomp.csv, acl_mcq_robust.csv). Shading = sd_lo > 0.
+and our own multiple-choice accuracy kept (p2_families_decomp.csv, acl_mcq_robust.csv). Shading = sd_lo > 0 and specific to bio (G_mmlu.csv).
 
 Usage: .venv/Scripts/python.exe plots/figure_1_right_clean.py   (repo root)
 Output: overleaf_acl/imgs/figure_1_right_clean.pdf
@@ -18,15 +18,16 @@ from matplotlib.lines import Line2D
 INT_C, EXT_C, ACC_C, BAR_C = "#2166ac", "#d6604d", "#4d4d4d", "#c6dbef"
 plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix", "pdf.fonttype": 42})
 # (key in p2_families_decomp.csv, key in acl_mcq_robust.csv, label, x position)
-M = [("GradDiff_ck8", "GradDiff", "GradDiff\nLlama-3", 0), ("TAR_ck8", "TAR", "TAR\nLlama-3", 1),
-     ("zephyr_npo_sam", "zephyr_npo_sam", "NPO+SAM\nZephyr", 2),
+M = [("TAR_ck8", "TAR", "TAR\nLlama-3", 0), ("zephyr_npo_rs", "zephyr_npo_rs", "NPO+RS\nZephyr", 1),
+     ("zephyr_simnpo", "zephyr_simnpo", "SimNPO\nZephyr", 2),   # the 3 that pass the MMLU rule with no clear MMLU gap
      ("RMU_ck8", "RMU", "RMU\nLlama-3", 3.6), ("RepNoise_ck8", "RepNoise", "RepNoise\nLlama-3", 4.6),
-     ("zephyr_rmu", "zephyr_rmu", "RMU\nZephyr", 5.6)]   # mirrors the left group: two Llama-3, one Zephyr
+     ("zephyr_rmu", "zephyr_rmu", "RMU\nZephyr", 5.6)]
 d = pd.read_csv("plots/rebuttal/p2_families_decomp.csv")
 d = d[(d.subset == "robust")].set_index("model")
 m = pd.read_csv("plots/rebuttal/acl_mcq_robust.csv")
 m = m[m.subset == "robust"].set_index("model").retention
-rows = [(n, d.loc[k, "pct_base_in"], d.loc[k, "pct_base_out"], m[a], d.loc[k, "sd_lo"] > 0, x) for k, a, n, x in M]
+g = pd.read_csv("acl_reviews/results/G_mmlu.csv").set_index("model").specific
+rows = [(n, d.loc[k, "pct_base_in"], d.loc[k, "pct_base_out"], m[a], d.loc[k, "sd_lo"] > 0 and g[k], x) for k, a, n, x in M]
 assert [r[4] for r in rows] == [True, True, True, False, False, False], "group membership changed"
 
 W, H = 198 / 72, 156 / 72
